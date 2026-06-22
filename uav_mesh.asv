@@ -1,0 +1,46 @@
+clc; clear; close all;
+
+% Simulation Setup
+N = 10;          % number of UAVs
+area = 1000;     % 1km x 1km area in meters
+range = 300;     % WiFi-like transmission range in meters
+
+% Place UAVs randomly
+x = rand(N,1) * area;
+y = rand(N,1) * area;
+z = rand(N,1) * 50 + 50;   % altitude between 50m and 100m
+
+% Place GCS at center ground level
+gcs_x = 500;
+gcs_y = 500;
+gcs_z = 0;
+% Visualize initial positions
+figure;
+scatter3(x, y, z, 100, 'b', 'filled');   % UAVs in blue
+hold on;
+scatter3(gcs_x, gcs_y, gcs_z, 200, 'r', '^', 'filled');  % GCS in red
+grid on;
+xlabel('X (meters)');
+ylabel('Y (meters)');
+zlabel('Altitude (meters)');
+title('UAV Mesh Network — Initial Positions');
+legend('UAVs', 'GCS');
+% Mobility Parameters
+T = 100;          % simulation time in seconds
+dt = 1;           % timestep = 1 second
+alpha = 0.75;     % memory factor (smoothness of movement)
+mean_v = 10;      % mean UAV speed in m/s (realistic drone speed)
+sigma_v = 2;      % randomness in speed
+
+% Initialize velocities randomly
+vx = randn(N,1) * sigma_v;
+vy = randn(N,1) * sigma_v;
+vz = randn(N,1) * sigma_v * 0.1;  % UAVs move mostly horizontally
+
+% Store positions over time
+x_hist = zeros(N, T);
+y_hist = zeros(N, T);
+z_hist = zeros(N, T);
+x_hist(:,1) = x;
+y_hist(:,1) = y;
+z_hist(:,1) = z;
